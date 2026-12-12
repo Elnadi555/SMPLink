@@ -231,15 +231,7 @@ final class JoinApplications {
                         .addOptions(SelectOption.of("Premium (bought Minecraft)", "premium"), SelectOption.of("Cracked", "cracked"))
                         .build()),
                 Label.of("How much can you play per day?", TextInput.create("hours", TextInputStyle.SHORT)
-                        .setRequiredRange(1, 40).setPlaceholder("e.g. 2 hours on weekdays, more on weekends").build()),
-                Label.of("What will you do on the SMP?", StringSelectMenu.create("style")
-                        .addOptions(STYLES.entrySet().stream().sorted(Map.Entry.comparingByKey())
-                                .map(e -> SelectOption.of(e.getKey(), e.getKey()).withEmoji(e.getValue().emoji())).toList())
-                        .setRequiredRange(1, 4).build()),
-                Label.of("Rules and playtime", StringSelectMenu.create("agree")
-                        .addOptions(SelectOption.of("I've read the rules and can play " + quota() + " a week", "yes"),
-                                SelectOption.of("Not sure I can play " + quota() + " a week", "unsure"))
-                        .build())
+                        .setRequiredRange(1, 40).setPlaceholder("e.g. 2 hours on weekdays, more on weekends").build())
         ).build()).queue();
     }
 
@@ -289,8 +281,6 @@ final class JoinApplications {
         }
         card.edition = event.getValue("edition").getAsStringList().get(0);
         card.hours = event.getValue("hours").getAsString().trim().replace("\n", " ");
-        card.style = new ArrayList<>(event.getValue("style").getAsStringList());
-        card.agrees = event.getValue("agree").getAsStringList().get(0).equals("yes");
         card.accountMade = applicant.getTimeCreated().toEpochSecond();
         card.joined = event.getMember() == null ? 0 : event.getMember().getTimeJoined().toEpochSecond();
         try {
@@ -380,17 +370,7 @@ final class JoinApplications {
         parts.add(Section.of(Thumbnail.fromUrl("https://mc-heads.net/avatar/" + c.ign + "/128"), TextDisplay.of(head + "\n" + sub)));
         parts.add(Separator.createDivider(Separator.Spacing.SMALL));
 
-        StringBuilder style = new StringBuilder();
-        for (String s : c.style) {
-            Glyph g = STYLES.get(s);
-            if (g != null) {
-                style.append(g).append(' ');
-            }
-        }
-        parts.add(TextDisplay.of(Glyph.TIME + " **Plays** " + c.hours + " a day\n"
-                + style + "**Wants to** " + String.join(", ", c.style) + "\n"
-                + Glyph.BOOK + " **Rules and weekly playtime** " + (c.agrees ? Glyph.YES + " agreed" : Glyph.WARN + " not sure")
-                + (c.rules.isEmpty() ? "" : ", " + c.rules)));
+        parts.add(TextDisplay.of(Glyph.TIME + " **Plays** " + c.hours + " a day"));
         parts.add(Separator.createDivider(Separator.Spacing.SMALL));
 
         String lines = Glyph.CHAT + " **Discord** made <t:" + c.accountMade + ":R>"
